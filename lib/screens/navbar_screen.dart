@@ -1,1 +1,1 @@
-enum NavTab { home, journal } // add stuff
+enum NavTab { home, search, info, journal, profile, } // add stuff
