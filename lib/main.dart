@@ -2,7 +2,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'app_theme.dart';
-import 'views/auth_gate_screen.dart';
+import '../screens/auth_gate_screen.dart';
+import 'screens/navbar_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +25,7 @@ class CAGES extends StatelessWidget {
     return MaterialApp(
       title: 'CAGES',
       theme: AppTheme.lightTheme,
-      home: const AuthGate(),
+      home: const NavbarScreen(),
     );
   }
 }
