@@ -1,6 +1,6 @@
 
 //VERY IMPORATANT NOTES FROM GABE FOR TEAM:
-// To efficiently view the data within assets/data do the following:
+// IF YOURE HAVING TROUBLE efficiently view the data within assets/data do the following:
 // 1. Install Rainbow CSV extention on your local machine within VS Code,
 //  a. IF you cannot find the extention 
 //     ive provided the id you can search for : @id:mechatroner.rainbow-csv within the extention marketplace
