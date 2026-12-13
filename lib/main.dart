@@ -12,17 +12,12 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'app_theme.dart';
-import '../screens/auth_gate_screen.dart';
-import 'screens/navbar_screen.dart';
+import 'screens/auth_gate_screen.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // try {
-  //   await Firebase.initializeApp();
-  // } catch (e) {
-  //   debugPrint("Firebase init failed: $e");
-  // }
+  await Firebase.initializeApp();
 
   runApp(const CAGES());
 }
@@ -35,7 +30,7 @@ class CAGES extends StatelessWidget {
     return MaterialApp(
       title: 'CAGES',
       theme: AppTheme.lightTheme,
-      home: const NavbarScreen(),
+      home: const AuthGateScreen(),
     );
   }
 }
