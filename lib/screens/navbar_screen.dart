@@ -17,7 +17,14 @@ enum NavTab {
 }
 
 class NavbarScreen extends StatefulWidget {
-  const NavbarScreen({super.key});
+  const NavbarScreen({
+    super.key,
+    required this.displayName,
+    required this.profile,
+  });
+
+  final String displayName;
+  final Widget profile;
 
   @override
   State<NavbarScreen> createState() => _NavbarScreenState();
@@ -86,7 +93,9 @@ class _NavbarScreenState extends State<NavbarScreen> {
             children: [
               for (final tab in NavTab.values)
                 if (tab == NavTab.home)
-                  const HomeScreen()
+                  HomeScreen(displayName: widget.displayName)
+                else if (tab == NavTab.profile)
+                  widget.profile
                 else
                   Center(
                     child: Text('${tab.label} page'),

@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "655641385979",
+    "project_id": "cages-8d309",
+    "storage_bucket": "cages-8d309.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:655641385979:android:fa3d3720cddd7e3bef895e",
+        "android_client_info": {
+          "package_name": "com.project.cages"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "655641385979-98uggmhv86iqnjai9s79gqhp9l3bfh45.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.project.cages",
+            "certificate_hash": "6f50661beafcfb89108660a2bd6292bd7dc1b462"
+          }
+        },
+        {
+          "client_id": "655641385979-cjlgu1tfj1lqplq84s1b4mdd30kdubor.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB7-g3U7aq3sZWysDJj--M0ZspsGz_Aru4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "655641385979-cjlgu1tfj1lqplq84s1b4mdd30kdubor.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
