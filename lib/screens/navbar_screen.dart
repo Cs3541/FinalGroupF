@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import 'home_screen.dart';
+import 'job_search_screen.dart';
 
 enum NavTab {
   home('Home'),
@@ -87,6 +88,8 @@ class _NavbarScreenState extends State<NavbarScreen> {
               for (final tab in NavTab.values)
                 if (tab == NavTab.home)
                   const HomeScreen()
+                else if (tab == NavTab.search)
+                   JobSearchScreen()
                 else
                   Center(
                     child: Text('${tab.label} page'),
