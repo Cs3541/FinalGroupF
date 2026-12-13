@@ -95,7 +95,6 @@ class _NavbarScreenState extends State<NavbarScreen> {
                   HomeScreen(displayName: widget.displayName)
                 else if (tab == NavTab.profile)
                   widget.profile
-                  const HomeScreen()
                 else if (tab == NavTab.journal)
                   const JournalGoalsScreen()
                 else
