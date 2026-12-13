@@ -1,8 +1,9 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import 'home_screen.dart';
-import 'job_search_screen.dart';
+import 'journal_goals_screen.dart';
 
 enum NavTab {
   home('Home'),
@@ -77,10 +78,7 @@ class _NavbarScreenState extends State<NavbarScreen> {
       body: ClipRect(
         child: ImageFiltered(
           enabled: _drawerOpen,
-          imageFilter: ImageFilter.blur(
-            sigmaX: 3,
-            sigmaY: 3,
-          ),
+          imageFilter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
           child: IndexedStack(
             index: _selectedTab.index,
             sizing: StackFit.expand,
@@ -88,12 +86,10 @@ class _NavbarScreenState extends State<NavbarScreen> {
               for (final tab in NavTab.values)
                 if (tab == NavTab.home)
                   const HomeScreen()
-                else if (tab == NavTab.search)
-                   JobSearchScreen()
+                else if (tab == NavTab.journal)
+                  const JournalGoalsScreen()
                 else
-                  Center(
-                    child: Text('${tab.label} page'),
-                  ),
+                  Center(child: Text('${tab.label} page')),
             ],
           ),
         ),
@@ -104,10 +100,7 @@ class _NavbarScreenState extends State<NavbarScreen> {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFFEDE9FE),
-                Color(0xFFF8FAFC),
-              ],
+              colors: [Color(0xFFEDE9FE), Color(0xFFF8FAFC)],
             ),
           ),
           child: SafeArea(
@@ -196,9 +189,7 @@ class _NavbarScreenState extends State<NavbarScreen> {
                   child: Text(
                     'Scroll to choose a page',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Color(0xFF6B7280),
-                    ),
+                    style: TextStyle(color: Color(0xFF6B7280)),
                   ),
                 ),
               ],
