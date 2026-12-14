@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:finalgroupf/widgets/journal/journal_section.dart';
 import 'package:flutter/material.dart';
 
 import 'home_screen.dart';
@@ -23,10 +24,14 @@ class NavbarScreen extends StatefulWidget {
     super.key,
     required this.displayName,
     required this.profile,
+    required this.journal,
+    required this.search
   });
 
   final String displayName;
   final Widget profile;
+  final Widget journal;
+  final Widget search;
 
   @override
   State<NavbarScreen> createState() => _NavbarScreenState();
@@ -35,25 +40,9 @@ class NavbarScreen extends StatefulWidget {
 class _NavbarScreenState extends State<NavbarScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  late final FixedExtentScrollController _wheelController;
-
   NavTab _selectedTab = NavTab.home;
   bool _drawerOpen = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _wheelController = FixedExtentScrollController(
-      initialItem: _selectedTab.index,
-    );
-  }
-
-  @override
-  void dispose() {
-    _wheelController.dispose();
-    super.dispose();
-  }
-
+  
   void _openMenu() {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _drawerOpen = true);
@@ -96,7 +85,9 @@ class _NavbarScreenState extends State<NavbarScreen> {
                 else if (tab == NavTab.profile)
                   widget.profile
                 else if (tab == NavTab.journal)
-                  const JournalGoalsScreen()
+                  widget.journal
+                else if (tab == NavTab.search)
+                  widget.search
                 else
                   Center(child: Text('${tab.label} page')),
             ],
@@ -159,36 +150,13 @@ class _NavbarScreenState extends State<NavbarScreen> {
                           ),
                         ),
                       ),
-                      ListWheelScrollView(
-                        controller: _wheelController,
-                        itemExtent: 64,
-                        physics: const FixedExtentScrollPhysics(),
-                        diameterRatio: 1.8,
-                        perspective: 0.003,
-                        useMagnifier: true,
-                        magnification: 1.12,
-                        overAndUnderCenterOpacity: 0.35,
-                        changeReportingBehavior:
-                            ChangeReportingBehavior.onScrollEnd,
-                        onSelectedItemChanged: (index) {
+                      _NavigationWheel(
+                        selectedTab: _selectedTab,
+                        onChanged: (tab) {
                           setState(() {
-                            _selectedTab = NavTab.values[index];
+                            _selectedTab = tab;
                           });
                         },
-                        children: [
-                          for (final tab in NavTab.values)
-                            Center(
-                              child: Text(
-                                tab.label,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF312E81),
-                                ),
-                              ),
-                            ),
-                        ],
                       ),
                     ],
                   ),
@@ -206,6 +174,70 @@ class _NavbarScreenState extends State<NavbarScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _NavigationWheel extends StatefulWidget {
+  const _NavigationWheel({
+    required this.selectedTab,
+    required this.onChanged,
+  });
+
+  final NavTab selectedTab;
+  final ValueChanged<NavTab> onChanged;
+
+  @override
+  State<_NavigationWheel> createState() => _NavigationWheelState();
+}
+
+class _NavigationWheelState extends State<_NavigationWheel> {
+  late final FixedExtentScrollController _wheelController;
+
+  @override
+  void initState() {
+    super.initState();
+    _wheelController = FixedExtentScrollController(
+      initialItem: widget.selectedTab.index,
+      keepScrollOffset: false,
+    );
+  }
+
+  @override
+  void dispose() {
+    _wheelController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListWheelScrollView(
+      controller: _wheelController,
+      itemExtent: 64,
+      physics: const FixedExtentScrollPhysics(),
+      diameterRatio: 1.8,
+      perspective: 0.003,
+      useMagnifier: true,
+      magnification: 1.12,
+      overAndUnderCenterOpacity: 0.35,
+      changeReportingBehavior: ChangeReportingBehavior.onScrollEnd,
+      onSelectedItemChanged: (index) {
+        widget.onChanged(NavTab.values[index]);
+      },
+      children: [
+        for (final tab in NavTab.values)
+          Center(
+            child: Text(
+              tab.label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF312E81),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

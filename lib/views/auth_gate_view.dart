@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../screens/navbar_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/signup_screen.dart';
+import '../screens/journal_goals_screen.dart';
+import '../screens/job_search_screen.dart';
 
 class AuthGateView extends StatelessWidget {
   const AuthGateView({
@@ -48,6 +50,8 @@ class AuthGateView extends StatelessWidget {
       key: ValueKey(user.uid),
       user: user,
     );
+    final journal = JournalGoalsScreen();
+    final search = JobSearchScreen();
 
     if (name.isEmpty) {
       return Scaffold(
@@ -64,6 +68,8 @@ class AuthGateView extends StatelessWidget {
       key: ValueKey(user.uid),
       displayName: name,
       profile: profile,
+      journal: journal,
+      search: search
     );
   }
 }
