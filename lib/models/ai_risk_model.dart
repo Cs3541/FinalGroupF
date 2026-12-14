@@ -21,13 +21,13 @@ class AiRiskRecord {
 
 //Define a class for the result of scoring a job.
 class AiRiskResult {
-  final double score; // 0.0 - 1.0
-  final String category; // Low Risk / Medium Risk / High Risk
+  final double score; //0.0 - 1.0
+  final String category; //Low Risk / Medium Risk / High Risk
   final String matchedTitle;
   final String matchedCountry;
   final String matchedExperience;
   final int year;
-  final int sampleSize; // how many dataset rows were averaged
+  final int sampleSize; //How many dataset rows were averaged to calculate the score.
 
   const AiRiskResult({
     required this.score,
@@ -47,7 +47,7 @@ class AiRiskModel {
   static const int minYear = 2015;
   static const int maxYear = 2035;
 
-  // Minimum number of dataset rows required to calculate a score.
+  //Minimum number of dataset rows required to calculate a score.
   static const int minSamples = 5;
 
   //Loads in the CSV once and saves it in memory for the future.
@@ -93,7 +93,7 @@ class AiRiskModel {
 
 
   //Translate the Salary CSV into a format that works with the AI dataset.
-  // Splits text into lowercase whole words.
+  //Splits text into lowercase whole words.
   static Set<String> _words(String text) {
     return text
         .toLowerCase()
@@ -101,7 +101,7 @@ class AiRiskModel {
         .where((word) => word.isNotEmpty)
         .toSet();
   }
-
+  //Function for mapping titles - using keywords/search tokens for a more accurate match.
   static String mapTitle(String title) {
     final text = title.toLowerCase();
     final words = _words(title);
@@ -135,7 +135,7 @@ class AiRiskModel {
     return 'Software Engineer';
   }
 
-  /// The salary CSV has no experience column, so infer it from the title.
+  //The salary CSV has no experience column, so infer it from the title.
   static String inferExperience(String title) {
     final words = _words(title);
 
@@ -151,8 +151,8 @@ class AiRiskModel {
     return 'Mid';
   }
 
-  /// Every listing in the salary CSV is in the US ("Seattle, WA", "Remote"),
-  /// but other dataset countries are checked in case new data is added.
+  //Every listing in the salary CSV is in the US ("Seattle, WA", "Remote"),
+  //but other dataset countries are checked in case new data is added.
   static String mapCountry(String location) {
     final text = location.toLowerCase();
     if (text.contains('canada')) return 'Canada';
@@ -165,7 +165,7 @@ class AiRiskModel {
     return 'USA';
   }
 
-  /// Same cut-offs the dataset uses in its ai_risk_category column.
+  //Same cut-offs the dataset uses in its ai_risk_category column.
   static String categoryFor(double score) {
     if (score < 0.30) return 'Low Risk';
     if (score < 0.60) return 'Medium Risk';
@@ -186,8 +186,8 @@ class AiRiskModel {
 
     final sameTitle = records.where((r) => r.jobTitle == title).toList();
 
-    // Filters to try in order, from strictest to loosest. The first one that
-    // matches at least 5 (or fewer if decreased) rows wins.
+    //Filters to try in order, from strictest to loosest. The first one that
+    //matches at least 5 (or fewer if decreased) rows wins.
     final filters = <bool Function(AiRiskRecord)>[
       (r) =>
           r.country == country &&
@@ -225,7 +225,7 @@ class AiRiskModel {
     );
   }
 
-  /// What the presenter call - loads the dataset and scores the job.
+  //What the presenter calls - loads the dataset and scores the job.
   static Future<AiRiskResult> getRiskFor(JobSearch job, {int? year}) async {
     return scoreJob(job, await loadRecords(), year: year);
   }
