@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-
+import 'job_search_screen.dart';
 import 'home_screen.dart';
 import 'journal_goals_screen.dart';
 
@@ -97,6 +97,8 @@ class _NavbarScreenState extends State<NavbarScreen> {
                   widget.profile
                 else if (tab == NavTab.journal)
                   const JournalGoalsScreen()
+                else if (tab == NavTab.search)
+                  const JobSearchScreen()
                 else
                   Center(child: Text('${tab.label} page')),
             ],
