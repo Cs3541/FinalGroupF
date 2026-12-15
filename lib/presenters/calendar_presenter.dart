@@ -115,7 +115,10 @@ class CalendarPresenter {
   }
 
   JournalEntry? nextInterview({DateTime? now}) {
-    final from = now ?? DateTime.now();
+    //updated to only display upcoming events for the future not the day on or previous
+    final today = dateOnly(now ?? DateTime.now());
+    final day = _selectedDay.isAfter(today) ? _selectedDay : today;
+    final from = DateTime(day.year, day.month, day.day + 1);
     JournalEntry? next;
     for (final entry in journalEntries.value) {
       final date = entry.interviewDate;
