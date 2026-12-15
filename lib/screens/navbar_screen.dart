@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:finalgroupf/widgets/journal/journal_section.dart';
 import 'package:flutter/material.dart';
+import 'city_comparison_screen.dart';
 import 'job_search_screen.dart';
 import 'home_screen.dart';
 import 'journal_goals_screen.dart';
