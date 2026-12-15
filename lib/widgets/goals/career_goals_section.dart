@@ -1,5 +1,21 @@
 import 'package:flutter/material.dart';
 
+//One career goal with a target date and done/not-done state.
+class CareerGoal {
+  CareerGoal({
+    required this.title,
+    required this.targetDate,
+    this.isCompleted = false,
+  });
+
+  String title;
+  DateTime targetDate;
+  bool isCompleted;
+}
+
+String _formatDate(DateTime date) =>
+    '${date.month}/${date.day}/${date.year}';
+
 class CareerGoalsSection extends StatefulWidget {
   const CareerGoalsSection({super.key});
 
@@ -8,8 +24,280 @@ class CareerGoalsSection extends StatefulWidget {
 }
 
 class _CareerGoalsSectionState extends State<CareerGoalsSection> {
+  final List<CareerGoal> _goals = [];
+
+  //Open goals first (soonest deadline on top), completed goals last.
+  List<CareerGoal> get _sortedGoals {
+    final sorted = [..._goals];
+    sorted.sort((a, b) {
+      if (a.isCompleted != b.isCompleted) return a.isCompleted ? 1 : -1;
+      return a.targetDate.compareTo(b.targetDate);
+    });
+    return sorted;
+  }
+
+  //Shows the create/edit dialog. Pass [existing] to edit a goal.
+  Future<void> _openGoalDialog({CareerGoal? existing}) async {
+    final result = await showDialog<CareerGoal>(
+      context: context,
+      builder: (_) => _GoalDialog(existing: existing),
+    );
+    if (result == null || !mounted) return;
+
+    setState(() {
+      if (existing == null) {
+        _goals.add(result);
+      } else {
+        existing.title = result.title;
+        existing.targetDate = result.targetDate;
+      }
+    });
+  }
+
+  void _toggleCompleted(CareerGoal goal, bool? value) {
+    setState(() => goal.isCompleted = value ?? false);
+  }
+
+  void _deleteGoal(CareerGoal goal) {
+    setState(() => _goals.remove(goal));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Deleted "${goal.title}"'),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () => setState(() => _goals.add(goal)),
+        ),
+      ),
+    );
+  }
+
+  //"Due in 5 days", "Due today", "3 days overdue", or "Completed".
+  String _timelineLabel(CareerGoal goal) {
+    if (goal.isCompleted) return 'Completed';
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final due = DateTime(
+      goal.targetDate.year,
+      goal.targetDate.month,
+      goal.targetDate.day,
+    );
+    final days = due.difference(today).inDays;
+    if (days == 0) return 'Due today';
+    if (days == 1) return 'Due tomorrow';
+    if (days > 1) return 'Due in $days days';
+    if (days == -1) return '1 day overdue';
+    return '${-days} days overdue';
+  }
+
+  bool _isOverdue(CareerGoal goal) {
+    if (goal.isCompleted) return false;
+    final now = DateTime.now();
+    return goal.targetDate.isBefore(DateTime(now.year, now.month, now.day));
+  }
+
   @override
   Widget build(BuildContext context) {
-    return const Center(child: Text('Career Goals (Samuel)'));
+    final theme = Theme.of(context);
+    final goals = _sortedGoals;
+    final completedCount = _goals.where((g) => g.isCompleted).length;
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'career_goals_new_goal_fab',
+        onPressed: () => _openGoalDialog(),
+        icon: const Icon(Icons.add),
+        label: const Text('New Goal'),
+      ),
+      body: _goals.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  'No career goals yet.\nTap "New Goal" to add one.',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyLarge,
+                ),
+              ),
+            )
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              children: [
+                Text(
+                  '$completedCount of ${_goals.length} goals completed',
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                LinearProgressIndicator(
+                  value: completedCount / _goals.length,
+                ),
+                const SizedBox(height: 16),
+                for (final goal in goals)
+                  Dismissible(
+                    key: ObjectKey(goal),
+                    direction: DismissDirection.endToStart,
+                    background: Container(
+                      alignment: Alignment.centerRight,
+                      padding: const EdgeInsets.only(right: 16),
+                      color: Colors.red,
+                      child: const Icon(Icons.delete, color: Colors.white),
+                    ),
+                    onDismissed: (_) => _deleteGoal(goal),
+                    child: Card(
+                      child: CheckboxListTile(
+                        value: goal.isCompleted,
+                        onChanged: (value) => _toggleCompleted(goal, value),
+                        controlAffinity: ListTileControlAffinity.leading,
+                        title: Text(
+                          goal.title,
+                          style: goal.isCompleted
+                              ? const TextStyle(
+                                  decoration: TextDecoration.lineThrough,
+                                  color: Colors.grey,
+                                )
+                              : null,
+                        ),
+                        subtitle: Text(
+                          '${_formatDate(goal.targetDate)} · '
+                          '${_timelineLabel(goal)}',
+                          style: TextStyle(
+                            color: _isOverdue(goal) ? Colors.red : null,
+                          ),
+                        ),
+                        secondary: IconButton(
+                          icon: const Icon(Icons.edit),
+                          tooltip: 'Edit goal',
+                          onPressed: () => _openGoalDialog(existing: goal),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+}
+
+//Create/edit dialog for a goal. Pops with a new [CareerGoal] holding the
+//entered title and date, or null if cancelled.
+
+//This is its own StatefulWidget so the text controller is disposed in
+//[dispose], after the dialog has fully closed. Disposing it right after
+//showDialog returns crashes, because the dialog is still animating out
+//and its text field is still using the controller.
+class _GoalDialog extends StatefulWidget {
+  const _GoalDialog({this.existing});
+
+  final CareerGoal? existing;
+
+  @override
+  State<_GoalDialog> createState() => _GoalDialogState();
+}
+
+class _GoalDialogState extends State<_GoalDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final _titleController =
+      TextEditingController(text: widget.existing?.title ?? '');
+  late DateTime? _targetDate = widget.existing?.targetDate;
+  bool _showDateError = false;
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _targetDate ?? now,
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year + 10),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _targetDate = picked;
+        _showDateError = false;
+      });
+    }
+  }
+
+  void _save() {
+    final titleValid = _formKey.currentState!.validate();
+    if (_targetDate == null) {
+      setState(() => _showDateError = true);
+    }
+    if (!titleValid || _targetDate == null) return;
+
+    Navigator.of(context).pop(
+      CareerGoal(
+        title: _titleController.text.trim(),
+        targetDate: _targetDate!,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return AlertDialog(
+      title: Text(widget.existing == null ? 'New Goal' : 'Edit Goal'),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextFormField(
+              controller: _titleController,
+              autofocus: true,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                labelText: 'Goal',
+                hintText: 'e.g. Apply to 10 internships',
+              ),
+              validator: (value) => (value == null || value.trim().isEmpty)
+                  ? 'Please enter a goal'
+                  : null,
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _targetDate == null
+                        ? 'No target date set'
+                        : 'Due ${_formatDate(_targetDate!)}',
+                  ),
+                ),
+                TextButton.icon(
+                  icon: const Icon(Icons.calendar_today),
+                  label: const Text('Pick date'),
+                  onPressed: _pickDate,
+                ),
+              ],
+            ),
+            if (_showDateError)
+              Text(
+                'Please pick a target date',
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.error),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _save,
+          child: const Text('Save'),
+        ),
+      ],
+    );
   }
 }
