@@ -42,6 +42,7 @@ dependencies:
   sqflite: ^2.4.7
   path: ^1.9.1
   csv: ^8.1.0
+  confetti: ^0.8.0
 
 dev_dependencies:
   flutter_test:
