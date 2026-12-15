@@ -3,18 +3,7 @@ import 'dart:math';
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 
-//One career goal with a target date and done/not-done state.
-class CareerGoal {
-  CareerGoal({
-    required this.title,
-    required this.targetDate,
-    this.isCompleted = false,
-  });
-
-  String title;
-  DateTime targetDate;
-  bool isCompleted;
-}
+import '../../models/career_goal_model.dart';
 
 String _formatDate(DateTime date) =>
     '${date.month}/${date.day}/${date.year}';
@@ -28,8 +17,49 @@ class CareerGoalsSection extends StatefulWidget {
 
 class _CareerGoalsSectionState extends State<CareerGoalsSection> {
   final List<CareerGoal> _goals = [];
+  bool _loading = true;
   final _confettiController =
       ConfettiController(duration: const Duration(milliseconds: 800));
+
+  @override
+  void initState() {
+    super.initState();
+    _loadGoals();
+  }
+
+  //Reads the saved goals from the device database.
+  Future<void> _loadGoals() async {
+    try {
+      final saved = await CareerGoalDatabase.fetchGoals();
+      if (!mounted) return;
+      setState(() {
+        _goals
+          ..clear()
+          ..addAll(saved);
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      _showSaveError('load');
+    }
+  }
+
+  //Runs a database write. The list on screen has already been updated, so
+  //if the write fails the user is told the change may not be kept.
+  Future<void> _persist(Future<void> Function() write) async {
+    try {
+      await write();
+    } catch (e) {
+      if (mounted) _showSaveError('save');
+    }
+  }
+
+  void _showSaveError(String action) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Could not $action your goals on this device')),
+    );
+  }
 
   @override
   void dispose() {
@@ -55,14 +85,16 @@ class _CareerGoalsSectionState extends State<CareerGoalsSection> {
     );
     if (result == null || !mounted) return;
 
-    setState(() {
-      if (existing == null) {
-        _goals.add(result);
-      } else {
+    if (existing == null) {
+      setState(() => _goals.add(result));
+      await _persist(() => CareerGoalDatabase.insertGoal(result));
+    } else {
+      setState(() {
         existing.title = result.title;
         existing.targetDate = result.targetDate;
-      }
-    });
+      });
+      await _persist(() => CareerGoalDatabase.updateGoal(existing));
+    }
   }
 
   void _toggleCompleted(CareerGoal goal, bool? value) {
@@ -72,16 +104,21 @@ class _CareerGoalsSectionState extends State<CareerGoalsSection> {
       _confettiController.play();
     }
     setState(() => goal.isCompleted = completed);
+    _persist(() => CareerGoalDatabase.updateGoal(goal));
   }
 
   void _deleteGoal(CareerGoal goal) {
     setState(() => _goals.remove(goal));
+    _persist(() => CareerGoalDatabase.deleteGoal(goal));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Deleted "${goal.title}"'),
         action: SnackBarAction(
           label: 'Undo',
-          onPressed: () => setState(() => _goals.add(goal)),
+          onPressed: () {
+            setState(() => _goals.add(goal));
+            _persist(() => CareerGoalDatabase.insertGoal(goal));
+          },
         ),
       ),
     );
@@ -125,7 +162,9 @@ class _CareerGoalsSectionState extends State<CareerGoalsSection> {
         icon: const Icon(Icons.add),
         label: const Text('New Goal'),
       ),
-      body: _goals.isEmpty
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _goals.isEmpty
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
