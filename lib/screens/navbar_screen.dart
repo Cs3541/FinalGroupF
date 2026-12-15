@@ -1,12 +1,7 @@
 import 'dart:ui';
 
-import 'package:finalgroupf/widgets/journal/journal_section.dart';
 import 'package:flutter/material.dart';
-import 'city_comparison_screen.dart';
-import 'job_search_screen.dart';
 import 'home_screen.dart';
-import 'journal_goals_screen.dart';
-import 'blackJack_screen.dart';
 
 enum NavTab {
   home('Home'),
@@ -29,12 +24,16 @@ class NavbarScreen extends StatefulWidget {
     required this.profile,
     required this.journal,
     required this.search,
+    required this.arcade,
+    required this.cities
   });
 
   final String displayName;
   final Widget profile;
   final Widget journal;
   final Widget search;
+  final Widget arcade;
+  final Widget cities;
 
   @override
   State<NavbarScreen> createState() => _NavbarScreenState();
@@ -92,9 +91,9 @@ class _NavbarScreenState extends State<NavbarScreen> {
                 else if (tab == NavTab.search)
                   widget.search
                 else if (tab == NavTab.arcade)
-                  const BlackjackScreen()
+                  widget.arcade
                 else if (tab == NavTab.cities)
-                  const CityComparisonScreen()
+                  widget.cities
                 else
                   Center(child: Text('${tab.label} page')),
             ],

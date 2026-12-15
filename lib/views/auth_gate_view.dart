@@ -1,3 +1,4 @@
+import 'package:finalgroupf/screens/city_comparison_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -6,6 +7,7 @@ import '../screens/profile_screen.dart';
 import '../screens/signup_screen.dart';
 import '../screens/journal_goals_screen.dart';
 import '../screens/search_screen.dart';
+import '../screens/blackjack_screen.dart';
 
 class AuthGateView extends StatelessWidget {
   const AuthGateView({
@@ -52,6 +54,8 @@ class AuthGateView extends StatelessWidget {
     );
     final journal = JournalGoalsScreen();
     final search = const SearchScreen();
+    final arcade = const BlackjackScreen();
+    final cities = const CityComparisonScreen();
 
     if (name.isEmpty) {
       return Scaffold(
@@ -69,7 +73,9 @@ class AuthGateView extends StatelessWidget {
       displayName: name,
       profile: profile,
       journal: journal,
-      search: search
+      search: search,
+      arcade: arcade,
+      cities: cities
     );
   }
 }
