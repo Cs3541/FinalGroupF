@@ -4,10 +4,7 @@ import 'package:flutter/material.dart';
 import '../presenters/auth_presenter.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({
-    super.key,
-    required this.user,
-  });
+  const ProfileScreen({super.key, required this.user});
 
   final User user;
 
@@ -102,9 +99,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 12),
           FilledButton(
             onPressed: _busy ? null : () => _submit(),
-            child: Text(
-              needsName ? 'Finish setup' : 'Save changes',
-            ),
+            child: Text(needsName ? 'Finish setup' : 'Save changes'),
           ),
           if (!needsName)
             TextButton(
@@ -134,13 +129,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
           icon: const Icon(Icons.logout),
           label: const Text('Sign out'),
         ),
+        SizedBox(height: 16),
+        Text('Credit to Emre Öksüz and Shreyash Gade'),
+        Text('for the datasets used in this project'),
+        SizedBox(height: 16),
+        Text('And credit to AbdiCobos for card images'),
+        Text('and model inspiration for blackjack.'),
         if (_busy) const LinearProgressIndicator(),
         if (_error != null)
           Text(
             _error!,
-            style: TextStyle(
-              color: theme.colorScheme.error,
-            ),
+            style: TextStyle(color: theme.colorScheme.error),
             textAlign: TextAlign.center,
           ),
       ],
