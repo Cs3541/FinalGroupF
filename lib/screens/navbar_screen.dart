@@ -1,16 +1,17 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+
 import 'home_screen.dart';
 
 enum NavTab {
   home('Home'),
   search('Search / Risk'),
+  cities('City Comparison'),
   info('Information'),
   journal('Journal'),
   arcade('Arcade'),
-  profile('Profile'),
-  cities('City Comparison');
+  profile('Profile');
 
   const NavTab(this.label);
 
@@ -25,7 +26,7 @@ class NavbarScreen extends StatefulWidget {
     required this.journal,
     required this.search,
     required this.arcade,
-    required this.cities
+    required this.cities,
   });
 
   final String displayName;
