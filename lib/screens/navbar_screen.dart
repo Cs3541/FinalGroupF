@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:finalgroupf/widgets/journal/journal_section.dart';
 import 'package:flutter/material.dart';
+import 'city_comparison_screen.dart';
 import 'job_search_screen.dart';
 import 'home_screen.dart';
 import 'journal_goals_screen.dart';
@@ -12,7 +13,8 @@ enum NavTab {
   info('Information'),
   journal('Journal'),
   arcade('Arcade'),
-  profile('Profile');
+  profile('Profile'),
+  cities('City Comparison');
 
   const NavTab(this.label);
 
@@ -25,7 +27,7 @@ class NavbarScreen extends StatefulWidget {
     required this.displayName,
     required this.profile,
     required this.journal,
-    required this.search
+    required this.search,
   });
 
   final String displayName;
@@ -42,7 +44,7 @@ class _NavbarScreenState extends State<NavbarScreen> {
 
   NavTab _selectedTab = NavTab.home;
   bool _drawerOpen = false;
-  
+
   void _openMenu() {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _drawerOpen = true);
@@ -88,6 +90,8 @@ class _NavbarScreenState extends State<NavbarScreen> {
                   widget.journal
                 else if (tab == NavTab.search)
                   widget.search
+                else if (tab == NavTab.cities)
+                  const CityComparisonScreen()
                 else
                   Center(child: Text('${tab.label} page')),
             ],
@@ -179,10 +183,7 @@ class _NavbarScreenState extends State<NavbarScreen> {
 }
 
 class _NavigationWheel extends StatefulWidget {
-  const _NavigationWheel({
-    required this.selectedTab,
-    required this.onChanged,
-  });
+  const _NavigationWheel({required this.selectedTab, required this.onChanged});
 
   final NavTab selectedTab;
   final ValueChanged<NavTab> onChanged;
