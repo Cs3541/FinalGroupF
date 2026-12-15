@@ -6,6 +6,7 @@ import 'city_comparison_screen.dart';
 import 'job_search_screen.dart';
 import 'home_screen.dart';
 import 'journal_goals_screen.dart';
+import 'blackJack_screen.dart';
 
 enum NavTab {
   home('Home'),
@@ -90,6 +91,8 @@ class _NavbarScreenState extends State<NavbarScreen> {
                   widget.journal
                 else if (tab == NavTab.search)
                   widget.search
+                else if (tab == NavTab.arcade)
+                  const BlackjackScreen()
                 else if (tab == NavTab.cities)
                   const CityComparisonScreen()
                 else
