@@ -42,18 +42,11 @@ class HomeScreen extends StatefulWidget {
                 agenda: _calendarPresenter.interviewsOn(
                   _calendarPresenter.selectedDay,
                 ),
-                nextInterview: _calendarPresenter.nextInterview(),
+                upcoming: _calendarPresenter.upcomingInterviews(),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 24),
-        Text(
-          'Pinned jobs',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 8),
-        const Text('Your saved jobs will appear here.'),
       ],
     );
   }

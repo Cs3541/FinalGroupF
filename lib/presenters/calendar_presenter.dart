@@ -114,22 +114,19 @@ class CalendarPresenter {
     }).toList()..sort((a, b) => a.interviewDate!.compareTo(b.interviewDate!));
   }
 
-  JournalEntry? nextInterview({DateTime? now}) {
-    //updated to only display upcoming events for the future not the day on or previous
+  List<JournalEntry> upcomingInterviews({DateTime? now}) {
     final today = dateOnly(now ?? DateTime.now());
     final day = _selectedDay.isAfter(today) ? _selectedDay : today;
     final from = DateTime(day.year, day.month, day.day + 1);
-    JournalEntry? next;
-    for (final entry in journalEntries.value) {
+
+    return journalEntries.value.where((entry) {
       final date = entry.interviewDate;
-      if (date == null || date.isBefore(from)) continue;
-      if (entry.stage == ApplicationStage.rejected ||
-          entry.stage == ApplicationStage.withdrawn) {
-        continue;
-      }
-      if (next == null || date.isBefore(next.interviewDate!)) next = entry;
-    }
-    return next;
+      return date != null &&
+          !date.isBefore(from) &&
+          entry.stage != ApplicationStage.rejected &&
+          entry.stage != ApplicationStage.withdrawn;
+    }).toList()
+      ..sort((a, b) => a.interviewDate!.compareTo(b.interviewDate!));
   }
   
   

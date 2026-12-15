@@ -7,17 +7,17 @@ class DaySelectedWidget extends StatelessWidget {
     super.key,
     required this.dayLabel,
     required this.agenda,
-    required this.nextInterview,
+    required this.upcoming,
   });
 
   final String dayLabel;
   final List<JournalEntry> agenda;
-  final JournalEntry? nextInterview;
+  final List<JournalEntry> upcoming;
 
    @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final next = nextInterview;
+  
 
     return Card(
       margin: EdgeInsets.zero,
@@ -45,14 +45,15 @@ class DaySelectedWidget extends StatelessWidget {
             const Divider(height: 32),
             Text('Next upcoming', style: textTheme.titleMedium),
             const SizedBox(height: 8),
-            if (next == null)
+             if (upcoming.isEmpty)
               const Text('No upcoming interviews.')
             else
-              _InterviewTile(
-                entry: next,
-                icon: Icons.event,
-                when: formatJournalDate(next.interviewDate!),
-              ),
+              for (final entry in upcoming)
+                _InterviewTile(
+                  entry: entry,
+                  icon: Icons.event,
+                  when: formatJournalDate(entry.interviewDate!),
+                ),
           ],
         ),
       ),
