@@ -1,3 +1,7 @@
+import 'package:flutter/foundation.dart';
+
+import '../models/journal_entry_model.dart';
+import 'journal_presenter.dart';
 class CalendarPresenter {
 
   //I want to replicate a 7 day week thats viewable with the selected day in the middle
@@ -18,6 +22,9 @@ class CalendarPresenter {
   late DateTime _today;
   late DateTime _selectedDay;
   int _pageOffset = 0;
+
+  final ValueListenable<List<JournalEntry>> journalEntries =
+      JournalPresenter.latestEntries;
 
 
   DateTime get today => _today;
@@ -98,6 +105,31 @@ class CalendarPresenter {
   DateTime get firstPickableDate => DateTime(_today.year - 10);
   DateTime get lastPickableDate => DateTime(_today.year + 10, 12, 31);
 
+
+  // New Presenter logic to display interview/event dates stored within Ethen's JournalEntry model
+  List<JournalEntry> interviewsOn(DateTime day) {
+    return journalEntries.value.where((entry) {
+      final date = entry.interviewDate;
+      return date != null && isSameDay(date, day);
+    }).toList()..sort((a, b) => a.interviewDate!.compareTo(b.interviewDate!));
+  }
+
+  JournalEntry? nextInterview({DateTime? now}) {
+    final from = now ?? DateTime.now();
+    JournalEntry? next;
+    for (final entry in journalEntries.value) {
+      final date = entry.interviewDate;
+      if (date == null || date.isBefore(from)) continue;
+      if (entry.stage == ApplicationStage.rejected ||
+          entry.stage == ApplicationStage.withdrawn) {
+        continue;
+      }
+      if (next == null || date.isBefore(next.interviewDate!)) next = entry;
+    }
+    return next;
+  }
+  
+  
   static int daysBetween(DateTime from, DateTime to) {
     final a = DateTime.utc(from.year, from.month, from.day);
     final b = DateTime.utc(to.year, to.month, to.day);
