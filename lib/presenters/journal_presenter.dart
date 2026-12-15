@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import '../models/journal_entry_model.dart';
 import '../views/journal_view.dart';
 
@@ -61,6 +62,12 @@ class JournalPresenter {
   final JournalView _view;
   final JournalRepository _repository;
 
+  //Shared state for my calendar presenter to access the journal entries
+  //speciifcally to display the dates
+  static final ValueNotifier<List<JournalEntry>> latestEntries = ValueNotifier(
+    const [],
+  );
+
   StreamSubscription<List<JournalEntry>>? _subscription;
   List<JournalEntry> _entries = const [];
 
@@ -70,10 +77,12 @@ class JournalPresenter {
   /// Starts listening; the view gets showEntries() on every change.
   void start() {
     _view.showLoading();
+    latestEntries.value = const [];
     _subscription?.cancel();
     _subscription = _repository.watchEntries().listen(
       (entries) {
         _entries = entries;
+        latestEntries.value = entries;
         _view.showEntries(entries);
       },
       onError: (Object _) =>

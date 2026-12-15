@@ -1,5 +1,5 @@
+import '../models/ai_risk_model.dart';
 import '../models/job_search_model.dart';
-
 
 class JobSearchPresenter {
   List<JobSearch> jobs = [];
@@ -34,5 +34,8 @@ searchResults = List.from(jobs);
     searchResults = List.from(jobs);
 
     onJobsUpdated?.call();
+  }
+    Future<AiRiskResult> getAiRisk(JobSearch job, {int? year}) {
+    return AiRiskModel.getRiskFor(job, year: year);
   }
 }
