@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
+import '../presenters/calendar_presenter.dart';
+import '../widgets/calendar_strip_widget.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.displayName = 'there'});
 
   final String displayName;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+  class _HomeScreenState extends State<HomeScreen> {
+    final CalendarPresenter _calendarPresenter = CalendarPresenter();
 
   @override
   Widget build(BuildContext context) {
@@ -11,16 +20,15 @@ class HomeScreen extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       children: [
         Text(
-          'Welcome, $displayName!',
+          'Welcome, ${widget.displayName}!',
           style: Theme.of(context).textTheme.headlineMedium,
         ),
         const SizedBox(height: 24),
-        const Card(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text('Calendar placeholder'),
+        CalendarStrip(
+          presenter: _calendarPresenter,
+          isMarked: (_) => false,
+          onDaySelected: (_) => setState(() {}),
           ),
-        ),
         const SizedBox(height: 24),
         Text(
           'Pinned jobs',
