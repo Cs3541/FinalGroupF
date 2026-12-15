@@ -5,7 +5,7 @@ import '../screens/navbar_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/signup_screen.dart';
 import '../screens/journal_goals_screen.dart';
-import '../screens/job_search_screen.dart';
+import '../screens/search_screen.dart';
 
 class AuthGateView extends StatelessWidget {
   const AuthGateView({
@@ -51,7 +51,7 @@ class AuthGateView extends StatelessWidget {
       user: user,
     );
     final journal = JournalGoalsScreen();
-    final search = JobSearchScreen();
+    final search = const SearchScreen();
 
     if (name.isEmpty) {
       return Scaffold(
