@@ -8,7 +8,6 @@ enum NavTab {
   home('Home'),
   search('Search / Risk'),
   cities('City Comparison'),
-  info('Information'),
   journal('Journal'),
   arcade('Arcade'),
   profile('Profile');
