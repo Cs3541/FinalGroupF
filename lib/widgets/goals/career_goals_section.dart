@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 
 //One career goal with a target date and done/not-done state.
@@ -25,6 +28,14 @@ class CareerGoalsSection extends StatefulWidget {
 
 class _CareerGoalsSectionState extends State<CareerGoalsSection> {
   final List<CareerGoal> _goals = [];
+  final _confettiController =
+      ConfettiController(duration: const Duration(milliseconds: 800));
+
+  @override
+  void dispose() {
+    _confettiController.dispose();
+    super.dispose();
+  }
 
   //Open goals first (soonest deadline on top), completed goals last.
   List<CareerGoal> get _sortedGoals {
@@ -55,7 +66,12 @@ class _CareerGoalsSectionState extends State<CareerGoalsSection> {
   }
 
   void _toggleCompleted(CareerGoal goal, bool? value) {
-    setState(() => goal.isCompleted = value ?? false);
+    final completed = value ?? false;
+    //Only celebrate when a goal goes from open to done, not when unchecking.
+    if (completed && !goal.isCompleted) {
+      _confettiController.play();
+    }
+    setState(() => goal.isCompleted = completed);
   }
 
   void _deleteGoal(CareerGoal goal) {
@@ -101,7 +117,7 @@ class _CareerGoalsSectionState extends State<CareerGoalsSection> {
     final goals = _sortedGoals;
     final completedCount = _goals.where((g) => g.isCompleted).length;
 
-    return Scaffold(
+    final page = Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'career_goals_new_goal_fab',
@@ -174,6 +190,34 @@ class _CareerGoalsSectionState extends State<CareerGoalsSection> {
                   ),
               ],
             ),
+    );
+
+    return Stack(
+      children: [
+        page,
+        //Confetti bursts from the top center and falls over the list.
+        Align(
+          alignment: Alignment.topCenter,
+          child: ConfettiWidget(
+            confettiController: _confettiController,
+            blastDirection: pi / 2,
+            blastDirectionality: BlastDirectionality.explosive,
+            emissionFrequency: 0.05,
+            numberOfParticles: 25,
+            maxBlastForce: 20,
+            minBlastForce: 8,
+            gravity: 0.3,
+            shouldLoop: false,
+            colors: const [
+              Colors.purple,
+              Colors.amber,
+              Colors.pink,
+              Colors.lightBlue,
+              Colors.green,
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
