@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../presenters/job_search_presenter.dart';
 import '../models/ai_risk_model.dart';
 import '../models/job_search_model.dart';
+import '../models/job_skill_model.dart';
+import '../widgets/skill_filter_widget.dart';
 
 
 class JobSearchScreen extends StatefulWidget {
@@ -34,6 +36,16 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
   void dispose() {
     searchController.dispose();
     super.dispose();
+  }
+
+void _showSkillFilter() {
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => SkillFilterWidget(presenter: _presenter),
+    );
   }
 
   // Opens the AI risk popup for one job card.
@@ -77,28 +89,27 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
               },
             ),
           ),
-
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.filter_list),
+                label: Text(
+                  _presenter.selectedSkills.isEmpty
+                      ? 'Filter by skill'
+                      : 'Filter by skill (${_presenter.selectedSkills.length})',
+                ),
+                onPressed: _presenter.isLoading ? null : _showSkillFilter,
+              ),
+            ),
+          ),
           if (_presenter.isLoading)
-            const Expanded(
-              child: Center(
-                child: CircularProgressIndicator(),
-              ),
-            )
-
+            const Expanded(child: Center(child: CircularProgressIndicator()))
           else if (_presenter.errorMessage != null)
-            Expanded(
-              child: Center(
-                child: Text(_presenter.errorMessage!),
-              ),
-            )
-
+            Expanded(child: Center(child: Text(_presenter.errorMessage!)))
           else if (_presenter.searchResults.isEmpty)
-            const Expanded(
-              child: Center(
-                child: Text('No jobs found.'),
-              ),
-            )
-
+            const Expanded(child: Center(child: Text('No jobs found.')))
           else
             Expanded(
               child: ListView.builder(
@@ -114,9 +125,7 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
                     child: ListTile(
                       title: Text(
                         job.jobTitle,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       subtitle: Padding(
                         padding: const EdgeInsets.only(top: 8),
@@ -126,6 +135,7 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
                             Text('Company: ${job.company}'),
                             Text('Location: ${job.location}'),
                             Text('Salary: ${job.salary}'),
+                            Text(JobSkill.of(job).label),
                             Align(
                               alignment: Alignment.centerRight,
                               child: TextButton.icon(
